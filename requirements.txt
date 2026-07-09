@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+pandas
+numpy
+yfinance
+ta
+python-dotenv
+requests
+pytz
+websockets
+httpx
+sqlalchemy
