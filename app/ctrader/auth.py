@@ -1,30 +1,33 @@
-from fastapi import APIRouter
-from urllib.parse import quote
+from fastapi import APIRouter, Query
+from fastapi.responses import RedirectResponse
 from app.config.config import settings
+from app.ctrader.oauth import get_access_token
+from app.ctrader.token_manager import save_tokens
 
 router = APIRouter(prefix="/auth", tags=["cTrader Auth"])
 
-
 @router.get("/config")
-def get_config():
+def config():
     return {
         "client_id": settings.CTRADER_CLIENT_ID,
         "redirect_uri": settings.CTRADER_REDIRECT_URI,
-        "status": "Ready"
+        "secret_loaded": settings.CTRADER_CLIENT_SECRET is not None
     }
-
 
 @router.get("/login")
 def login():
-    redirect = quote(settings.CTRADER_REDIRECT_URI, safe="")
-
     url = (
         "https://id.ctrader.com/my/settings/openapi/grantingaccess"
         f"?client_id={settings.CTRADER_CLIENT_ID}"
-        f"&redirect_uri={redirect}"
+        f"&redirect_uri={settings.CTRADER_REDIRECT_URI}"
         f"&scope=trading"
     )
 
-    return {
-        "login_url": url
-    }
+    return RedirectResponse(url)
+
+
+@router.get("/callback")
+def callback(code: str = Query(...)):
+    token = get_access_token(code)
+    save_tokens(token)
+    return token

@@ -1,0 +1,3 @@
+from ctrader_open_api.messages import OpenApiCommonMessages_pb2
+
+print(dir(OpenApiCommonMessages_pb2))

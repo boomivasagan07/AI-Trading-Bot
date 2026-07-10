@@ -20,3 +20,5 @@ trading.db
 # OS
 Thumbs.db
 .DS_Store
+.venv/
+ctrader_tokens.json
